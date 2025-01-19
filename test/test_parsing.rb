@@ -12,6 +12,9 @@ class TestParsing < TestCase
     time = Chronic.parse("2012-08-02T13:00:00")
     assert_equal Time.local(2012, 8, 2, 13), time
 
+    time = Chronic.parse("Sunday 2025-01-19 at 5pm")
+    assert_equal Time.local(2025, 1, 19, 17), time
+
     time = Chronic.parse("2012-08-02T13:00:00+01:00")
     assert_equal Time.utc(2012, 8, 2, 12), time
 

@@ -185,7 +185,19 @@ module Chronic
       tokens.select { |token| token.tagged? }
     end
 
-    def tokens_to_span(tokens, options)
+    def cleanup_double_day(tokens)
+      day_name_index = tokens.index { |o| o.get_tag(RepeaterDayName) }
+      day_index = tokens.index { |o| o.get_tag(RepeaterDay) || o.get_tag(ScalarDay) || o.get_tag(OrdinalDay) }
+      year_index = tokens.index { |o| o.get_tag(ScalarYear) || o.get_tag(OrdinalYear) }
+
+      if year_index && day_name_index && day_index && day_name_index < day_index
+        tokens.delete_at(day_name_index)
+      end
+
+      tokens
+    end
+
+    def tokens_to_span(tokens, options, cleaned = false)
       definitions = definitions(options)
 
       (definitions[:endian] + definitions[:date]).each do |handler|
@@ -216,6 +228,8 @@ module Chronic
       end
 
       puts '-none' if Chronic.debug
+
+      return tokens_to_span(cleanup_double_day(tokens), options, true) unless cleaned
       return nil
     end
   end
