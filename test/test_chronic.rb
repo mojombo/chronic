@@ -1,7 +1,8 @@
+# frozen_string_literal: true
+
 require 'helper'
 
 class TestChronic < TestCase
-
   def setup
     # Wed Aug 16 14:00:00 UTC 2006
     @now = Time.local(2006, 8, 16, 14, 0, 0, 0)
@@ -19,8 +20,8 @@ class TestChronic < TestCase
   def test_post_normalize_am_pm_aliases
     # affect wanted patterns
 
-    tokens = [Chronic::Token.new("5:00"), Chronic::Token.new("morning")]
-    tokens[0].tag(Chronic::RepeaterTime.new("5:00"))
+    tokens = [Chronic::Token.new('5:00'), Chronic::Token.new('morning')]
+    tokens[0].tag(Chronic::RepeaterTime.new('5:00'))
     tokens[1].tag(Chronic::RepeaterDayPortion.new(:morning))
 
     assert_equal :morning, tokens[1].tags[0].type
@@ -32,7 +33,7 @@ class TestChronic < TestCase
 
     # don't affect unwanted patterns
 
-    tokens = [Chronic::Token.new("friday"), Chronic::Token.new("morning")]
+    tokens = [Chronic::Token.new('friday'), Chronic::Token.new('morning')]
     tokens[0].tag(Chronic::RepeaterDayName.new(:friday))
     tokens[1].tag(Chronic::RepeaterDayPortion.new(:morning))
 
@@ -58,23 +59,29 @@ class TestChronic < TestCase
   def test_endian_definitions
     # middle, little
     endians = [
-      Chronic::Handler.new([:scalar_month, [:separator_slash, :separator_dash], :scalar_day, [:separator_slash, :separator_dash], :scalar_year, :separator_at?, 'time?'], :handle_sm_sd_sy),
-      Chronic::Handler.new([:scalar_month, [:separator_slash, :separator_dash], :scalar_day, :separator_at?, 'time?'], :handle_sm_sd),
-      Chronic::Handler.new([:scalar_day, [:separator_slash, :separator_dash], :scalar_month, :separator_at?, 'time?'], :handle_sd_sm),
-      Chronic::Handler.new([:scalar_day, [:separator_slash, :separator_dash], :scalar_month, [:separator_slash, :separator_dash], :scalar_year, :separator_at?, 'time?'], :handle_sd_sm_sy),
+      Chronic::Handler.new(
+        [:scalar_month, %i[separator_slash separator_dash], :scalar_day, %i[separator_slash separator_dash], :scalar_year, :separator_at?,
+         'time?'], :handle_sm_sd_sy
+      ),
+      Chronic::Handler.new([:scalar_month, %i[separator_slash separator_dash], :scalar_day, :separator_at?, 'time?'], :handle_sm_sd),
+      Chronic::Handler.new([:scalar_day, %i[separator_slash separator_dash], :scalar_month, :separator_at?, 'time?'], :handle_sd_sm),
+      Chronic::Handler.new(
+        [:scalar_day, %i[separator_slash separator_dash], :scalar_month, %i[separator_slash separator_dash], :scalar_year, :separator_at?,
+         'time?'], :handle_sd_sm_sy
+      ),
       Chronic::Handler.new([:scalar_day, :repeater_month_name, :scalar_year, :separator_at?, 'time?'], :handle_sd_rmn_sy)
     ]
 
     assert_equal endians, Chronic::SpanDictionary.new.definitions[:endian]
 
-    defs = Chronic::SpanDictionary.new(:endian_precedence => :little).definitions
+    defs = Chronic::SpanDictionary.new(endian_precedence: :little).definitions
     assert_equal endians.reverse, defs[:endian]
 
-    defs = Chronic::SpanDictionary.new(:endian_precedence => [:little, :middle]).definitions
+    defs = Chronic::SpanDictionary.new(endian_precedence: %i[little middle]).definitions
     assert_equal endians.reverse, defs[:endian]
 
     assert_raises(ArgumentError) do
-      Chronic::SpanDictionary.new(:endian_precedence => :invalid).definitions
+      Chronic::SpanDictionary.new(endian_precedence: :invalid).definitions
     end
   end
 
@@ -135,7 +142,7 @@ class TestChronic < TestCase
     begin
       Chronic.time_class = ::Time
       assert_equal ::Time.new(2013, 8, 27, 20, 30, 40, '+05:30'), Chronic.construct(2013, 8, 27, 20, 30, 40, '+05:30')
-      assert_equal ::Time.new(2013, 8, 27, 20, 30, 40, '-08:00'), Chronic.construct(2013, 8, 27, 20, 30, 40, -28800)
+      assert_equal ::Time.new(2013, 8, 27, 20, 30, 40, '-08:00'), Chronic.construct(2013, 8, 27, 20, 30, 40, -28_800)
     ensure
       Chronic.time_class = org
     end
@@ -156,7 +163,7 @@ class TestChronic < TestCase
     begin
       Chronic.time_class = ::DateTime
       assert_equal DateTime.new(2013, 8, 27, 20, 30, 40, '+05:30'), Chronic.construct(2013, 8, 27, 20, 30, 40, '+05:30')
-      assert_equal DateTime.new(2013, 8, 27, 20, 30, 40, '-08:00'), Chronic.construct(2013, 8, 27, 20, 30, 40, -28800)
+      assert_equal DateTime.new(2013, 8, 27, 20, 30, 40, '-08:00'), Chronic.construct(2013, 8, 27, 20, 30, 40, -28_800)
     ensure
       Chronic.time_class = org
     end
@@ -164,14 +171,14 @@ class TestChronic < TestCase
 
   def test_valid_options
     options = {
-      :context => :future,
-      :now => nil,
-      :hours24 => nil,
-      :week_start => :sunday,
-      :guess => true,
-      :ambiguous_time_range => 6,
-      :endian_precedence    => [:middle, :little],
-      :ambiguous_year_future_bias => 50
+      context: :future,
+      now: nil,
+      hours24: nil,
+      week_start: :sunday,
+      guess: true,
+      ambiguous_time_range: 6,
+      endian_precedence: %i[middle little],
+      ambiguous_year_future_bias: 50
     }
     refute_nil Chronic.parse('now', options)
   end
@@ -182,22 +189,20 @@ class TestChronic < TestCase
   end
 
   def test_activesupport
-=begin
-    # ActiveSupport needs MiniTest '~> 4.2' which conflicts with '~> 5.0'
+    require 'active_support'
     require 'active_support/time'
     org = Chronic.time_class
     org_zone = ::Time.zone
     begin
-      ::Time.zone = "Tokyo"
+      ::Time.zone = 'Tokyo'
       Chronic.time_class = ::Time.zone
       assert_equal Time.new(2013, 8, 27, 20, 30, 40, '+09:00'), Chronic.construct(2013, 8, 27, 20, 30, 40)
-      ::Time.zone = "Indiana (East)"
+      ::Time.zone = 'Indiana (East)'
       Chronic.time_class = ::Time.zone
-      assert_equal Time.new(2013, 8, 27, 20, 30, 40, -14400), Chronic.construct(2013, 8, 27, 20, 30, 40)
+      assert_equal Time.new(2013, 8, 27, 20, 30, 40, -14_400), Chronic.construct(2013, 8, 27, 20, 30, 40)
     ensure
       Chronic.time_class = org
       ::Time.zone = org_zone
     end
-=end
   end
 end

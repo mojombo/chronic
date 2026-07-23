@@ -1,6 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
   class Ordinal < Tag
-
     # Scan an Array of Token objects and apply any necessary Ordinal
     # tags to each token.
     #
@@ -14,10 +15,10 @@ module Chronic
           width = $1.length
           ordinal = $1.to_i
           tokens[i].tag(Ordinal.new(ordinal, width))
-          tokens[i].tag(OrdinalDay.new(ordinal, width)) if Chronic::Date::could_be_day?(ordinal, width)
-          tokens[i].tag(OrdinalMonth.new(ordinal, width)) if Chronic::Date::could_be_month?(ordinal, width)
-          if Chronic::Date::could_be_year?(ordinal, width)
-            year = Chronic::Date::make_year(ordinal, options[:ambiguous_year_future_bias])
+          tokens[i].tag(OrdinalDay.new(ordinal, width)) if Chronic::Date.could_be_day?(ordinal, width)
+          tokens[i].tag(OrdinalMonth.new(ordinal, width)) if Chronic::Date.could_be_month?(ordinal, width)
+          if Chronic::Date.could_be_year?(ordinal, width)
+            year = Chronic::Date.make_year(ordinal, options[:ambiguous_year_future_bias])
             tokens[i].tag(OrdinalYear.new(year.to_i, width))
           end
         elsif tokens[i].word =~ /^second$/
@@ -31,22 +32,21 @@ module Chronic
     end
   end
 
-  class OrdinalDay < Ordinal #:nodoc:
+  class OrdinalDay < Ordinal # :nodoc:
     def to_s
-      super << '-day-' << @type.to_s
+      "#{super}-day-#{@type}"
     end
   end
 
-  class OrdinalMonth < Ordinal #:nodoc:
+  class OrdinalMonth < Ordinal # :nodoc:
     def to_s
-      super << '-month-' << @type.to_s
+      "#{super}-month-#{@type}"
     end
   end
 
-  class OrdinalYear < Ordinal #:nodoc:
+  class OrdinalYear < Ordinal # :nodoc:
     def to_s
-      super << '-year-' << @type.to_s
+      "#{super}-year-#{@type}"
     end
   end
-
 end

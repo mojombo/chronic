@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'time'
 require 'date'
 require 'numerizer'
@@ -59,9 +61,7 @@ require 'chronic/repeaters/repeater_time'
 #   Chronic.parse('monday', :context => :past)
 #     #=> Mon Aug 21 12:00:00 PDT 2006
 module Chronic
-
   class << self
-
     # Returns true when debug mode is enabled.
     attr_accessor :debug
 
@@ -81,7 +81,6 @@ module Chronic
 
   self.debug = false
   self.time_class = ::Time
-
 
   # Parses a string containing a natural language date or time.
   #
@@ -109,17 +108,17 @@ module Chronic
   def self.construct(year, month = 1, day = 1, hour = 0, minute = 0, second = 0, offset = nil)
     if second >= 60
       minute += second / 60
-      second = second % 60
+      second %= 60
     end
 
     if minute >= 60
       hour += minute / 60
-      minute = minute % 60
+      minute %= 60
     end
 
     if hour >= 24
       day += hour / 24
-      hour = hour % 24
+      hour %= 24
     end
 
     # determine if there is a day overflow. this is complicated by our crappy calendar
@@ -129,27 +128,28 @@ module Chronic
       days_this_month = ::Date.leap?(year) ? Date::MONTH_DAYS_LEAP[month] : Date::MONTH_DAYS[month]
       if day > days_this_month
         month += day / days_this_month
-        day = day % days_this_month
+        day %= days_this_month
       end
     end
 
     if month > 12
-      if month % 12 == 0
+      if (month % 12).zero?
         year += (month - 12) / 12
         month = 12
       else
         year += month / 12
-        month = month % 12
+        month %= 12
       end
     end
     if Chronic.time_class.name == 'Date'
       Chronic.time_class.new(year, month, day)
-    elsif not Chronic.time_class.respond_to?(:new) or (RUBY_VERSION.to_f < 1.9 and Chronic.time_class.name == 'Time')
+    elsif !Chronic.time_class.respond_to?(:new)
+      # Time-like classes that only expose a #local constructor, such as an
+      # ActiveSupport::TimeZone instance assigned via Chronic.time_class=.
       Chronic.time_class.local(year, month, day, hour, minute, second)
     else
-      offset = Time::normalize_offset(offset) if Chronic.time_class.name == 'DateTime'
+      offset = Time.normalize_offset(offset) if Chronic.time_class.name == 'DateTime'
       Chronic.time_class.new(year, month, day, hour, minute, second, offset)
     end
   end
-
 end

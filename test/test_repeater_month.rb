@@ -1,7 +1,8 @@
+# frozen_string_literal: true
+
 require 'helper'
 
 class TestRepeaterMonth < TestCase
-
   def setup
     # Wed Aug 16 14:00:00 2006
     @now = Time.local(2006, 8, 16, 14, 0, 0, 0)
@@ -38,13 +39,12 @@ class TestRepeaterMonth < TestCase
     assert_equal Time.local(2006, 9, 16, 14), offset_span.begin
     assert_equal Time.local(2006, 9, 16, 14, 1), offset_span.end
 
-   # past
+    # past
 
-   span = Chronic::Span.new(@now, @now + 60)
-   offset_span = Chronic::RepeaterMonth.new(:month).offset(span, 1, :past)
+    span = Chronic::Span.new(@now, @now + 60)
+    offset_span = Chronic::RepeaterMonth.new(:month).offset(span, 1, :past)
 
-   assert_equal Time.local(2006, 7, 16, 14), offset_span.begin
-   assert_equal Time.local(2006, 7, 16, 14, 1), offset_span.end
+    assert_equal Time.local(2006, 7, 16, 14), offset_span.begin
+    assert_equal Time.local(2006, 7, 16, 14, 1), offset_span.end
   end
-
 end

@@ -1,10 +1,10 @@
+# frozen_string_literal: true
+
 module Chronic
   # Tokens are tagged with subclassed instances of this class when
   # they match specific criteria.
   class Tag
-
-    attr_accessor :type
-    attr_accessor :width
+    attr_accessor :type, :width
 
     # type - The Symbol type of this tag.
     def initialize(type, width = nil, options = {})
@@ -49,10 +49,10 @@ module Chronic
         case item
         when String
           item_type = Tokenizer.char_type(item.to_s[-1])
-          text_type = token.text[token.position+item.length]
+          text_type = token.text[token.position + item.length]
           text_type = Tokenizer.char_type(text_type) if text_type
           compatible = true
-          compatible = item_type != text_type if text_type && (item_type == :letter || item_type == :digit)
+          compatible = item_type != text_type if text_type && %i[letter digit].include?(item_type)
           match = compatible && token.text[token.position, item.length].casecmp(item).zero?
         when Symbol
           match = token.word == item.to_s
@@ -60,6 +60,7 @@ module Chronic
           match = token.word =~ item
         end
         return klass.new(symbol, nil, options) if match
+
         nil
       end
 
@@ -73,17 +74,15 @@ module Chronic
       #
       # Returns an instance of specified Tag klass or nil if item(s) didn't match.
       def scan_for(token, klass, items, options = {})
-        if items.kind_of?(Hash)
-          items.each do |item, symbol|
-            scanned = match_item(item, klass, symbol, token, options)
-            return scanned if scanned
-          end
-        else
-          return match_item(items, klass, token.word, token, options)
+        return match_item(items, klass, token.word, token, options) unless items.is_a?(Hash)
+
+        items.each do |item, symbol|
+          scanned = match_item(item, klass, symbol, token, options)
+          return scanned if scanned
         end
+
         nil
       end
     end
-
   end
 end

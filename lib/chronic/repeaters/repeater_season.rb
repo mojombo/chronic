@@ -1,12 +1,14 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterSeason < Repeater #:nodoc:
+  class RepeaterSeason < Repeater # :nodoc:
     SEASON_SECONDS = 7_862_400 # 91 * 24 * 60 * 60
     SEASONS = {
-      :spring => Season.new(MiniDate.new(3,20), MiniDate.new(6,20)),
-      :summer => Season.new(MiniDate.new(6,21), MiniDate.new(9,22)),
-      :autumn => Season.new(MiniDate.new(9,23), MiniDate.new(12,21)),
-      :winter => Season.new(MiniDate.new(12,22), MiniDate.new(3,19))
-    }
+      spring: Season.new(MiniDate.new(3, 20), MiniDate.new(6, 20)),
+      summer: Season.new(MiniDate.new(6, 21), MiniDate.new(9, 22)),
+      autumn: Season.new(MiniDate.new(9, 23), MiniDate.new(12, 21)),
+      winter: Season.new(MiniDate.new(12, 22), MiniDate.new(3, 19))
+    }.freeze
 
     def initialize(type, width = nil, options = {})
       super
@@ -32,14 +34,14 @@ module Chronic
       this_ssn = find_current_season(MiniDate.from_time(@now))
       case pointer
       when :past
-        this_ssn_start = today + direction * num_seconds_til_start(this_ssn, direction)
+        this_ssn_start = today + (direction * num_seconds_til_start(this_ssn, direction))
         this_ssn_end = today
       when :future
         this_ssn_start = today + RepeaterDay::DAY_SECONDS
-        this_ssn_end = today + direction * num_seconds_til_end(this_ssn, direction)
+        this_ssn_end = today + (direction * num_seconds_til_end(this_ssn, direction))
       when :none
-        this_ssn_start = today + direction * num_seconds_til_start(this_ssn, direction)
-        this_ssn_end = today + direction * num_seconds_til_end(this_ssn, direction)
+        this_ssn_start = today + (direction * num_seconds_til_start(this_ssn, direction))
+        this_ssn_end = today + (direction * num_seconds_til_end(this_ssn, direction))
       end
 
       construct_season(this_ssn_start, this_ssn_end)
@@ -51,7 +53,7 @@ module Chronic
 
     def offset_by(time, amount, pointer)
       direction = pointer == :future ? 1 : -1
-      time + amount * direction * SEASON_SECONDS
+      time + (amount * direction * SEASON_SECONDS)
     end
 
     def width
@@ -59,7 +61,7 @@ module Chronic
     end
 
     def to_s
-      super << '-season'
+      "#{super}-season"
     end
 
     private
@@ -77,7 +79,7 @@ module Chronic
     end
 
     def find_current_season(md)
-      [:spring, :summer, :autumn, :winter].find do |season|
+      %i[spring summer autumn winter].find do |season|
         md.is_between?(SEASONS[season].start, SEASONS[season].end)
       end
     end
@@ -86,9 +88,7 @@ module Chronic
       start = Chronic.construct(@now.year, @now.month, @now.day)
       seconds = 0
 
-      until MiniDate.from_time(start + direction * seconds).equals?(goal)
-        seconds += RepeaterDay::DAY_SECONDS
-      end
+      seconds += RepeaterDay::DAY_SECONDS until MiniDate.from_time(start + (direction * seconds)).equals?(goal)
 
       seconds
     end

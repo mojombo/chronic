@@ -1,7 +1,8 @@
+# frozen_string_literal: true
+
 require 'helper'
 
 class TestRepeaterWeekend < TestCase
-
   def setup
     # Wed Aug 16 14:00:00 2006
     @now = Time.local(2006, 8, 16, 14, 0, 0, 0)
@@ -70,5 +71,4 @@ class TestRepeaterWeekend < TestCase
     assert_equal Time.local(2006, 8, 12), offset_span.begin
     assert_equal Time.local(2006, 8, 12, 0, 0, 1), offset_span.end
   end
-
 end

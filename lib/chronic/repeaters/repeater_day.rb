@@ -1,5 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterDay < Repeater #:nodoc:
+  class RepeaterDay < Repeater # :nodoc:
     DAY_SECONDS = 86_400 # (24 * 60 * 60)
 
     def initialize(type, width = nil, options = {})
@@ -10,9 +12,7 @@ module Chronic
     def next(pointer)
       super
 
-      unless @current_day_start
-        @current_day_start = Chronic.time_class.local(@now.year, @now.month, @now.day)
-      end
+      @current_day_start ||= Chronic.time_class.local(@now.year, @now.month, @now.day)
 
       direction = pointer == :future ? 1 : -1
       @current_day_start += direction * DAY_SECONDS
@@ -40,7 +40,7 @@ module Chronic
 
     def offset(span, amount, pointer)
       direction = pointer == :future ? 1 : -1
-      span + direction * amount * DAY_SECONDS
+      span + (direction * amount * DAY_SECONDS)
     end
 
     def width
@@ -48,7 +48,7 @@ module Chronic
     end
 
     def to_s
-      super << '-day'
+      "#{super}-day"
     end
   end
 end

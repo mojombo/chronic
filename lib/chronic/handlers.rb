@@ -1,12 +1,15 @@
+# frozen_string_literal: true
+
 module Chronic
   module Handlers
     module_function
 
     # Handle month/day
     def handle_m_d(month, day, time_tokens, options)
-      month.start = self.now
+      month.start = now
       span = month.this(options[:context])
-      year, month = span.begin.year, span.begin.month
+      year = span.begin.year
+      month = span.begin.month
       day_start = Chronic.time_class.local(year, month, day)
       day_start = Chronic.time_class.local(year + 1, month, day) if options[:context] == :future && day_start < now
 
@@ -18,7 +21,7 @@ module Chronic
       month = tokens[0].get_tag(RepeaterMonthName)
       day = tokens[1].get_tag(ScalarDay).type
 
-      return if month_overflow?(self.now.year, month.index, day)
+      return if month_overflow?(now.year, month.index, day)
 
       handle_m_d(month, day, tokens[2..tokens.size], options)
     end
@@ -35,7 +38,7 @@ module Chronic
         token_range = 0..0
       end
 
-      return if month_overflow?(self.now.year, month.index, day)
+      return if month_overflow?(now.year, month.index, day)
 
       handle_m_d(month, day, tokens[token_range], options)
     end
@@ -45,7 +48,7 @@ module Chronic
       month = tokens[0].get_tag(RepeaterMonthName)
       day = tokens[1].get_tag(OrdinalDay).type
 
-      return if month_overflow?(self.now.year, month.index, day)
+      return if month_overflow?(now.year, month.index, day)
 
       handle_m_d(month, day, tokens[2..tokens.size], options)
     end
@@ -62,7 +65,7 @@ module Chronic
       month = tokens[1].get_tag(RepeaterMonthName)
       day = tokens[0].get_tag(OrdinalDay).type
 
-      return if month_overflow?(self.now.year, month.index, day)
+      return if month_overflow?(now.year, month.index, day)
 
       handle_m_d(month, day, tokens[2..tokens.size], options)
     end
@@ -88,7 +91,7 @@ module Chronic
       month = tokens[1].get_tag(RepeaterMonthName)
       day = tokens[0].get_tag(ScalarDay).type
 
-      return if month_overflow?(self.now.year, month.index, day)
+      return if month_overflow?(now.year, month.index, day)
 
       handle_m_d(month, day, tokens[2..tokens.size], options)
     end
@@ -105,7 +108,7 @@ module Chronic
         token_range = 0..0
       end
 
-      return if month_overflow?(self.now.year, month.index, day)
+      return if month_overflow?(now.year, month.index, day)
 
       handle_m_d(month, day, tokens[token_range], options)
     end
@@ -116,7 +119,7 @@ module Chronic
     end
 
     # Handle repeater-quarter-name/scalar-year
-    def handle_rqn_sy(tokens, options)
+    def handle_rqn_sy(tokens, _options)
       year = tokens[1].get_tag(ScalarYear).type
       quarter_tag = tokens[0].get_tag(RepeaterQuarterName)
       quarter_tag.start = Chronic.construct(year)
@@ -124,7 +127,7 @@ module Chronic
     end
 
     # Handle repeater-month-name/scalar-year
-    def handle_rmn_sy(tokens, options)
+    def handle_rmn_sy(tokens, _options)
       month = tokens[0].get_tag(RepeaterMonthName).index
       year = tokens[1].get_tag(ScalarYear).type
 
@@ -145,7 +148,7 @@ module Chronic
     end
 
     # Handle generic timestamp (ruby 1.8)
-    def handle_generic(tokens, options)
+    def handle_generic(_tokens, options)
       t = Chronic.time_class.parse(options[:text])
       Span.new(t, t + 1)
     rescue ArgumentError => e
@@ -245,7 +248,7 @@ module Chronic
     def handle_sm_sd(tokens, options)
       month = tokens[0].get_tag(ScalarMonth).type
       day = tokens[1].get_tag(ScalarDay).type
-      year = self.now.year
+      year = now.year
       time_tokens = tokens.last(tokens.size - 2)
 
       return if month_overflow?(year, month, day)
@@ -290,14 +293,14 @@ module Chronic
     end
 
     # Handle scalar-month/scalar-year
-    def handle_sm_sy(tokens, options)
+    def handle_sm_sy(tokens, _options)
       month = tokens[0].get_tag(ScalarMonth).type
       year = tokens[1].get_tag(ScalarYear).type
       handle_year_and_month(year, month)
     end
 
     # Handle scalar-year/scalar-month
-    def handle_sy_sm(tokens, options)
+    def handle_sy_sm(tokens, _options)
       year = tokens[0].get_tag(ScalarYear).type
       month = tokens[1].get_tag(ScalarMonth).type
       handle_year_and_month(year, month)
@@ -308,7 +311,7 @@ module Chronic
       month = tokens[1].get_tag(RepeaterMonthName)
       day = tokens[2].get_tag(OrdinalDay).type
       time_tokens = tokens.last(tokens.size - 3)
-      year = self.now.year
+      year = now.year
 
       return if month_overflow?(year, month.index, day)
 
@@ -327,7 +330,7 @@ module Chronic
     end
 
     # Handle RepeaterDayName RepeaterMonthName OrdinalDay ScalarYear
-    def handle_rdn_rmn_od_sy(tokens, options)
+    def handle_rdn_rmn_od_sy(tokens, _options)
       month = tokens[1].get_tag(RepeaterMonthName)
       day = tokens[2].get_tag(OrdinalDay).type
       year = tokens[3].get_tag(ScalarYear).type
@@ -347,10 +350,10 @@ module Chronic
     def handle_rdn_od(tokens, options)
       day = tokens[1].get_tag(OrdinalDay).type
       time_tokens = tokens.last(tokens.size - 2)
-      year = self.now.year
-      month = self.now.month
+      year = now.year
+      month = now.month
       if options[:context] == :future
-        self.now.day > day ? month += 1 : month
+        now.day > day ? month += 1 : month
       end
 
       return if month_overflow?(year, month, day)
@@ -374,7 +377,7 @@ module Chronic
       month = tokens[1].get_tag(RepeaterMonthName)
       day = tokens[2].get_tag(ScalarDay).type
       time_tokens = tokens.last(tokens.size - 3)
-      year = self.now.year
+      year = now.year
 
       return if month_overflow?(year, month.index, day)
 
@@ -393,7 +396,7 @@ module Chronic
     end
 
     # Handle RepeaterDayName RepeaterMonthName ScalarDay ScalarYear
-    def handle_rdn_rmn_sd_sy(tokens, options)
+    def handle_rdn_rmn_sd_sy(tokens, _options)
       month = tokens[1].get_tag(RepeaterMonthName)
       day = tokens[2].get_tag(ScalarDay).type
       year = tokens[3].get_tag(ScalarYear).type
@@ -415,7 +418,9 @@ module Chronic
       year = tokens[2].get_tag(ScalarYear).type
       if tokens.size > 3
         time = get_anchor([tokens.last], options).begin
-        h, m, s = time.hour, time.min, time.sec
+        h = time.hour
+        m = time.min
+        s = time.sec
         time = Chronic.time_class.local(year, month, day, h, m, s)
         end_time = Chronic.time_class.local(year, month, day + 1, h, m, s)
       else
@@ -443,7 +448,7 @@ module Chronic
     # arrows
 
     # Handle scalar/repeater/pointer helper
-    def handle_srp(tokens, span, options)
+    def handle_srp(tokens, span, _options)
       distance = tokens[0].get_tag(Scalar).type
       repeater = tokens[1].get_tag(Repeater)
       pointer = tokens[2].get_tag(Pointer).type
@@ -453,7 +458,7 @@ module Chronic
 
     # Handle scalar/repeater/pointer
     def handle_s_r_p(tokens, options)
-      span = Span.new(self.now, self.now + 1)
+      span = Span.new(now, now + 1)
 
       handle_srp(tokens, span, options)
     end
@@ -466,7 +471,7 @@ module Chronic
 
     # Handle scalar/repeater/pointer/anchor
     def handle_s_r_p_a(tokens, options)
-      anchor_span = get_anchor(tokens[3..tokens.size - 1], options)
+      anchor_span = get_anchor(tokens[3..], options)
       handle_srp(tokens, anchor_span, options)
     end
 
@@ -476,16 +481,16 @@ module Chronic
     end
 
     def handle_s_r_a_s_r_p_a(tokens, options)
-      anchor_span = get_anchor(tokens[4..tokens.size - 1], options)
+      anchor_span = get_anchor(tokens[4..], options)
 
-      span = handle_srp(tokens[0..1]+tokens[4..6], anchor_span, options)
-      handle_srp(tokens[2..3]+tokens[4..6], span, options)
+      span = handle_srp(tokens[0..1] + tokens[4..6], anchor_span, options)
+      handle_srp(tokens[2..3] + tokens[4..6], span, options)
     end
 
     # narrows
 
     # Handle oridinal repeaters
-    def handle_orr(tokens, outer_span, options)
+    def handle_orr(tokens, outer_span, _options)
       repeater = tokens[1].get_tag(Repeater)
       repeater.start = outer_span.begin - 1
       ordinal = tokens[0].get_tag(Ordinal).type
@@ -520,11 +525,11 @@ module Chronic
     def day_or_time(day_start, time_tokens, options)
       outer_span = Span.new(day_start, day_start + (24 * 60 * 60))
 
-      unless time_tokens.empty?
-        self.now = outer_span.begin
-        get_anchor(dealias_and_disambiguate_times(time_tokens, options), options.merge(:context => :future))
-      else
+      if time_tokens.empty?
         outer_span
+      else
+        self.now = outer_span.begin
+        get_anchor(dealias_and_disambiguate_times(time_tokens, options), options.merge(context: :future))
       end
     end
 
@@ -534,22 +539,20 @@ module Chronic
       repeaters = get_repeaters(tokens)
       repeaters.size.times { tokens.pop }
 
-      if tokens.first && tokens.first.get_tag(Grabber)
-        grabber = tokens.shift.get_tag(Grabber)
-      end
+      grabber = tokens.shift.get_tag(Grabber) if tokens.first&.get_tag(Grabber)
 
       head = repeaters.shift
-      head.start = self.now
+      head.start = now
 
       case grabber.type
       when :last
         outer_span = head.next(:past)
       when :this
-        if options[:context] != :past and repeaters.size > 0
-          outer_span = head.this(:none)
-        else
-          outer_span = head.this(options[:context])
-        end
+        outer_span = if options[:context] != :past and repeaters.size.positive?
+                       head.this(:none)
+                     else
+                       head.this(options[:context])
+                     end
       when :next
         outer_span = head.next(:future)
       else
@@ -569,11 +572,11 @@ module Chronic
     end
 
     def month_overflow?(year, month, day)
-      if ::Date.leap?(year)
-        day > RepeaterMonth::MONTH_DAYS_LEAP[month - 1]
-      else
-        day > RepeaterMonth::MONTH_DAYS[month - 1]
-      end
+      day > if ::Date.leap?(year)
+              RepeaterMonth::MONTH_DAYS_LEAP[month - 1]
+            else
+              RepeaterMonth::MONTH_DAYS[month - 1]
+            end
     rescue ArgumentError
       false
     end
@@ -589,9 +592,9 @@ module Chronic
       head.start = (pointer == :future ? span.begin : span.end)
       h = head.this(:none)
 
-      if span.cover?(h.begin) || span.cover?(h.end)
-        find_within(tags, h, pointer)
-      end
+      return unless span.cover?(h.begin) || span.cover?(h.end)
+
+      find_within(tags, h, pointer)
     end
 
     def time_with_rollover(year, month, day)
@@ -653,12 +656,12 @@ module Chronic
           ambiguous_tokens << token
           next_token = tokens[i + 1]
 
-          if token.get_tag(RepeaterTime) && token.get_tag(RepeaterTime).type.ambiguous? && (!next_token || !next_token.get_tag(RepeaterDayPortion))
-            distoken = Token.new('disambiguator')
+          next unless token.get_tag(RepeaterTime)&.type&.ambiguous? && (!next_token || !next_token.get_tag(RepeaterDayPortion))
 
-            distoken.tag(RepeaterDayPortion.new(options[:ambiguous_time_range]))
-            ambiguous_tokens << distoken
-          end
+          distoken = Token.new('disambiguator')
+
+          distoken.tag(RepeaterDayPortion.new(options[:ambiguous_time_range]))
+          ambiguous_tokens << distoken
         end
 
         tokens = ambiguous_tokens
@@ -666,7 +669,5 @@ module Chronic
 
       tokens
     end
-
   end
-
 end

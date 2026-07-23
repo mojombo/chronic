@@ -1,7 +1,8 @@
+# frozen_string_literal: true
+
 require 'helper'
 
 class TestRepeaterSeason < TestCase
-
   def setup
     @now = Time.local(2006, 8, 16, 14, 0, 0, 0)
   end
@@ -36,5 +37,4 @@ class TestRepeaterSeason < TestCase
     assert_equal Time.local(2006, 6, 21), this_season.begin
     assert_equal Time.local(2006, 8, 16), this_season.end
   end
-
 end

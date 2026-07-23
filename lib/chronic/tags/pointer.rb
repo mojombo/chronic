@@ -1,6 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
   class Pointer < Tag
-
     # Scan an Array of Token objects and apply any necessary Pointer
     # tags to each token.
     #
@@ -15,14 +16,14 @@ module Chronic
     end
 
     def self.patterns
-      @@patterns ||= {
+      @patterns ||= {
         'past' => :past,
-        /^future|in$/i => :future,
+        /^future|in$/i => :future
       }
     end
 
     def to_s
-      'pointer-' << @type.to_s
+      "pointer-#{@type}"
     end
   end
 end

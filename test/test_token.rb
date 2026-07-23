@@ -1,7 +1,8 @@
+# frozen_string_literal: true
+
 require 'helper'
 
 class TestToken < TestCase
-
   def setup
     # Wed Aug 16 14:00:00 UTC 2006
     @now = Time.local(2006, 8, 16, 14, 0, 0, 0)
@@ -11,7 +12,7 @@ class TestToken < TestCase
     token = Chronic::Token.new('foo')
     assert_equal 0, token.tags.size
     assert !token.tagged?
-    token.tag("mytag")
+    token.tag('mytag')
     assert_equal 1, token.tags.size
     assert token.tagged?
     assert_equal String, token.get_tag(String).class
@@ -27,5 +28,4 @@ class TestToken < TestCase
     token.inspect
     assert_equal 'foo', token.word
   end
-
 end

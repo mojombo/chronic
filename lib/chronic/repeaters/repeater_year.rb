@@ -1,6 +1,8 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterYear < Repeater #:nodoc:
-    YEAR_SECONDS =  31536000  # 365 * 24 * 60 * 60
+  class RepeaterYear < Repeater # :nodoc:
+    YEAR_SECONDS = 31_536_000 # 365 * 24 * 60 * 60
 
     def initialize(type, width = nil, options = {})
       super
@@ -10,16 +12,16 @@ module Chronic
     def next(pointer)
       super
 
-      unless @current_year_start
+      if @current_year_start
+        diff = pointer == :future ? 1 : -1
+        @current_year_start = Chronic.construct(@current_year_start.year + diff)
+      else
         case pointer
         when :future
           @current_year_start = Chronic.construct(@now.year + 1)
         when :past
           @current_year_start = Chronic.construct(@now.year - 1)
         end
-      else
-        diff = pointer == :future ? 1 : -1
-        @current_year_start = Chronic.construct(@current_year_start.year + diff)
       end
 
       Span.new(@current_year_start, Chronic.construct(@current_year_start.year + 1))
@@ -55,7 +57,7 @@ module Chronic
     end
 
     def to_s
-      super << '-year'
+      "#{super}-year"
     end
 
     private
@@ -63,7 +65,7 @@ module Chronic
     def build_offset_time(time, amount, direction)
       year = time.year + (amount * direction)
       days = month_days(year, time.month)
-      day = time.day > days ? days : time.day
+      day = [time.day, days].min
       Chronic.construct(year, time.month, day, time.hour, time.min, time.sec)
     end
 

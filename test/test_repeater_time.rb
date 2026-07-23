@@ -1,7 +1,8 @@
+# frozen_string_literal: true
+
 require 'helper'
 
 class TestRepeaterTime < TestCase
-
   def setup
     # Wed Aug 16 14:00:00 2006
     @now = Time.local(2006, 8, 16, 14, 0, 0, 0)
@@ -84,5 +85,4 @@ class TestRepeaterTime < TestCase
     t1 = Chronic::RepeaterTime.new('400')
     assert_equal 14_400, t1.type.time
   end
-
 end

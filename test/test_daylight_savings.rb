@@ -1,7 +1,8 @@
+# frozen_string_literal: true
+
 require 'helper'
 
 class TestDaylightSavings < TestCase
-
   def setup
     @begin_daylight_savings = Time.local(2008, 3, 9, 5, 0, 0, 0)
     @end_daylight_savings = Time.local(2008, 11, 2, 5, 0, 0, 0)
@@ -114,5 +115,4 @@ class TestDaylightSavings < TestCase
     t.start = @end_daylight_savings
     assert_equal Time.local(2008, 11, 3, 4), t.next(:future).begin
   end
-
 end

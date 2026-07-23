@@ -1,20 +1,22 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterMonthName < Repeater #:nodoc:
+  class RepeaterMonthName < Repeater # :nodoc:
     MONTH_SECONDS = 2_592_000 # 30 * 24 * 60 * 60
     MONTHS = {
-      :january => 1,
-      :february => 2,
-      :march => 3,
-      :april => 4,
-      :may => 5,
-      :june => 6,
-      :july => 7,
-      :august => 8,
-      :september => 9,
-      :october => 10,
-      :november => 11,
-      :december => 12
-    }
+      january: 1,
+      february: 2,
+      march: 3,
+      april: 4,
+      may: 5,
+      june: 6,
+      july: 7,
+      august: 8,
+      september: 9,
+      october: 10,
+      november: 11,
+      december: 12
+    }.freeze
 
     def initialize(type, width = nil, options = {})
       super
@@ -24,7 +26,14 @@ module Chronic
     def next(pointer)
       super
 
-      unless @current_month_begin
+      if @current_month_begin
+        case pointer
+        when :future
+          @current_month_begin = Chronic.construct(@current_month_begin.year + 1, @current_month_begin.month)
+        when :past
+          @current_month_begin = Chronic.construct(@current_month_begin.year - 1, @current_month_begin.month)
+        end
+      else
         case pointer
         when :future
           if @now.month < index
@@ -46,13 +55,6 @@ module Chronic
           end
         end
         @current_month_begin || raise('Current month should be set by now')
-      else
-        case pointer
-        when :future
-          @current_month_begin = Chronic.construct(@current_month_begin.year + 1, @current_month_begin.month)
-        when :past
-          @current_month_begin = Chronic.construct(@current_month_begin.year - 1, @current_month_begin.month)
-        end
       end
 
       cur_month_year = @current_month_begin.year
@@ -89,7 +91,7 @@ module Chronic
     end
 
     def to_s
-      super << '-monthname-' << @type.to_s
+      "#{super}-monthname-#{@type}"
     end
   end
 end

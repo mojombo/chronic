@@ -1,6 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
   class Grabber < Tag
-
     # Scan an Array of Tokens and apply any necessary Grabber tags to
     # each token.
     #
@@ -15,7 +16,7 @@ module Chronic
     end
 
     def self.patterns
-      @@patterns ||= {
+      @patterns ||= {
         'last' => :last,
         'this' => :this,
         'next' => :next
@@ -23,7 +24,7 @@ module Chronic
     end
 
     def to_s
-      'grabber-' << @type.to_s
+      "grabber-#{@type}"
     end
   end
 end

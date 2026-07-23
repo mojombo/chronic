@@ -1,5 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterWeekend < Repeater #:nodoc:
+  class RepeaterWeekend < Repeater # :nodoc:
     WEEKEND_SECONDS = 172_800 # (2 * 24 * 60 * 60)
 
     def initialize(type, width = nil, options = {})
@@ -10,7 +12,10 @@ module Chronic
     def next(pointer)
       super
 
-      unless @current_week_start
+      if @current_week_start
+        direction = pointer == :future ? 1 : -1
+        @current_week_start += direction * RepeaterWeek::WEEK_SECONDS
+      else
         case pointer
         when :future
           saturday_repeater = RepeaterDayName.new(:saturday)
@@ -23,9 +28,6 @@ module Chronic
           last_saturday_span = saturday_repeater.next(:past)
           @current_week_start = last_saturday_span.begin
         end
-      else
-        direction = pointer == :future ? 1 : -1
-        @current_week_start += direction * RepeaterWeek::WEEK_SECONDS
       end
 
       Span.new(@current_week_start, @current_week_start + WEEKEND_SECONDS)
@@ -52,7 +54,7 @@ module Chronic
       direction = pointer == :future ? 1 : -1
       weekend = RepeaterWeekend.new(:weekend)
       weekend.start = span.begin
-      start = weekend.next(pointer).begin + (amount - 1) * direction * RepeaterWeek::WEEK_SECONDS
+      start = weekend.next(pointer).begin + ((amount - 1) * direction * RepeaterWeek::WEEK_SECONDS)
       Span.new(start, start + (span.end - span.begin))
     end
 
@@ -61,7 +63,7 @@ module Chronic
     end
 
     def to_s
-      super << '-weekend'
+      "#{super}-weekend"
     end
   end
 end

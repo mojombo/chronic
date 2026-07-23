@@ -1,5 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterFortnight < Repeater #:nodoc:
+  class RepeaterFortnight < Repeater # :nodoc:
     FORTNIGHT_SECONDS = 1_209_600 # (14 * 24 * 60 * 60)
 
     def initialize(type, width = nil, options = {})
@@ -10,7 +12,10 @@ module Chronic
     def next(pointer)
       super
 
-      unless @current_fortnight_start
+      if @current_fortnight_start
+        direction = pointer == :future ? 1 : -1
+        @current_fortnight_start += direction * FORTNIGHT_SECONDS
+      else
         case pointer
         when :future
           sunday_repeater = RepeaterDayName.new(:sunday)
@@ -24,9 +29,6 @@ module Chronic
           last_sunday_span = sunday_repeater.next(:past)
           @current_fortnight_start = last_sunday_span.begin
         end
-      else
-        direction = pointer == :future ? 1 : -1
-        @current_fortnight_start += direction * FORTNIGHT_SECONDS
       end
 
       Span.new(@current_fortnight_start, @current_fortnight_start + FORTNIGHT_SECONDS)
@@ -58,7 +60,7 @@ module Chronic
 
     def offset(span, amount, pointer)
       direction = pointer == :future ? 1 : -1
-      span + direction * amount * FORTNIGHT_SECONDS
+      span + (direction * amount * FORTNIGHT_SECONDS)
     end
 
     def width
@@ -66,7 +68,7 @@ module Chronic
     end
 
     def to_s
-      super << '-fortnight'
+      "#{super}-fortnight"
     end
   end
 end

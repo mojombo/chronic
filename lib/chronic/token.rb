@@ -1,11 +1,13 @@
+# frozen_string_literal: true
+
 module Chronic
+  # A single word from the input string together with the Tag objects that
+  # Chronic's scanners have attached to it. Tokens are the unit the parser
+  # matches its handler patterns against.
   class Token
+    attr_accessor :word, :tags
 
-    attr_accessor :word
-    attr_accessor :tags
-
-    attr_reader :text
-    attr_reader :position
+    attr_reader :text, :position
 
     def initialize(word, text = nil, position = 0)
       @word = word
@@ -14,8 +16,8 @@ module Chronic
       @position = position
     end
 
-    def ==(token)
-      token.word == @word.downcase
+    def ==(other)
+      other.word == @word.downcase
     end
 
     # Tag this token with the specified tag.
@@ -33,29 +35,28 @@ module Chronic
     #
     # Returns nothing.
     def untag(tag_class)
-      @tags.delete_if { |m| m.kind_of? tag_class }
+      @tags.delete_if { |m| m.is_a? tag_class }
     end
 
     # Returns true if this token has any tags.
     def tagged?
-      @tags.size > 0
+      @tags.size.positive?
     end
 
     # tag_class - The tag Class to search for.
     #
     # Returns The first Tag that matches the given class.
     def get_tag(tag_class)
-      @tags.find { |m| m.kind_of? tag_class }
+      @tags.find { |m| m.is_a? tag_class }
     end
 
     # Print this Token in a pretty way
     def to_s
-      @word + '(' + @tags.join(', ') + ') '
+      "#{@word}(#{@tags.join(', ')}) "
     end
 
     def inspect
       to_s
     end
   end
-
 end

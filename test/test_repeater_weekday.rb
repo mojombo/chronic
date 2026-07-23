@@ -1,7 +1,8 @@
+# frozen_string_literal: true
+
 require 'helper'
 
 class TestRepeaterWeekday < TestCase
-
   def setup
     @now = Time.local(2007, 6, 11, 14, 0, 0, 0) # Mon
   end

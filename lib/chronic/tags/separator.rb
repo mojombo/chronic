@@ -1,6 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
   class Separator < Tag
-
     # Scan an Array of Token objects and apply any necessary Separator
     # tags to each token.
     #
@@ -8,20 +9,20 @@ module Chronic
     # options - The Hash of options specified in Chronic::parse.
     #
     # Returns an Array of tokens.
-    def self.scan(tokens, options)
+    def self.scan(tokens, _options)
       tokens.each do |token|
-        token.tag scan_for(token, SeparatorComma, { ','.to_sym => :comma })
-        token.tag scan_for(token, SeparatorDot, { '.'.to_sym => :dot })
-        token.tag scan_for(token, SeparatorColon, { ':'.to_sym => :colon })
-        token.tag scan_for(token, SeparatorSpace, { ' '.to_sym => :space })
-        token.tag scan_for(token, SeparatorSlash, { '/'.to_sym => :slash })
+        token.tag scan_for(token, SeparatorComma, { ',': :comma })
+        token.tag scan_for(token, SeparatorDot, { '.': :dot })
+        token.tag scan_for(token, SeparatorColon, { ':': :colon })
+        token.tag scan_for(token, SeparatorSpace, { ' ': :space })
+        token.tag scan_for(token, SeparatorSlash, { :/ => :slash })
         token.tag scan_for(token, SeparatorDash, { :- => :dash })
         token.tag scan_for(token, SeparatorAt, { /^(at|@)$/i => :at })
         token.tag scan_for(token, SeparatorIn, { 'in' => :in })
         token.tag scan_for(token, SeparatorOn, { 'on' => :on })
         token.tag scan_for(token, SeparatorAnd, { 'and' => :and })
-        token.tag scan_for(token, SeparatorT, { :T => :T })
-        token.tag scan_for(token, SeparatorW, { :W => :W })
+        token.tag scan_for(token, SeparatorT, { T: :T })
+        token.tag scan_for(token, SeparatorW, { W: :W })
         token.tag scan_for_quote(token)
       end
     end
@@ -31,10 +32,10 @@ module Chronic
     # Returns a new SeparatorQuote object.
     def self.scan_for_quote(token)
       scan_for token, SeparatorQuote,
-      {
-        "'".to_sym => :single_quote,
-        '"'.to_sym => :double_quote
-      }
+               {
+                 "'": :single_quote,
+                 '"': :double_quote
+               }
     end
 
     def to_s
@@ -42,82 +43,81 @@ module Chronic
     end
   end
 
-  class SeparatorComma < Separator #:nodoc:
+  class SeparatorComma < Separator # :nodoc:
     def to_s
-      super << '-comma'
+      "#{super}-comma"
     end
   end
 
-  class SeparatorDot < Separator #:nodoc:
+  class SeparatorDot < Separator # :nodoc:
     def to_s
-      super << '-dot'
+      "#{super}-dot"
     end
   end
 
-  class SeparatorColon < Separator #:nodoc:
+  class SeparatorColon < Separator # :nodoc:
     def to_s
-      super << '-colon'
+      "#{super}-colon"
     end
   end
 
-  class SeparatorSpace < Separator #:nodoc:
+  class SeparatorSpace < Separator # :nodoc:
     def to_s
-      super << '-space'
+      "#{super}-space"
     end
   end
 
-  class SeparatorSlash < Separator #:nodoc:
+  class SeparatorSlash < Separator # :nodoc:
     def to_s
-      super << '-slash'
+      "#{super}-slash"
     end
   end
 
-  class SeparatorDash < Separator #:nodoc:
+  class SeparatorDash < Separator # :nodoc:
     def to_s
-      super << '-dash'
+      "#{super}-dash"
     end
   end
 
-  class SeparatorQuote < Separator #:nodoc:
+  class SeparatorQuote < Separator # :nodoc:
     def to_s
-      super << '-quote-' << @type.to_s
+      "#{super}-quote-#{@type}"
     end
   end
 
-  class SeparatorAt < Separator #:nodoc:
+  class SeparatorAt < Separator # :nodoc:
     def to_s
-      super << '-at'
+      "#{super}-at"
     end
   end
 
-  class SeparatorIn < Separator #:nodoc:
+  class SeparatorIn < Separator # :nodoc:
     def to_s
-      super << '-in'
+      "#{super}-in"
     end
   end
 
-  class SeparatorOn < Separator #:nodoc:
+  class SeparatorOn < Separator # :nodoc:
     def to_s
-      super << '-on'
+      "#{super}-on"
     end
   end
 
-  class SeparatorAnd < Separator #:nodoc:
+  class SeparatorAnd < Separator # :nodoc:
     def to_s
-      super << '-and'
+      "#{super}-and"
     end
   end
 
-  class SeparatorT < Separator #:nodoc:
+  class SeparatorT < Separator # :nodoc:
     def to_s
-      super << '-T'
+      "#{super}-T"
     end
   end
 
-  class SeparatorW < Separator #:nodoc:
+  class SeparatorW < Separator # :nodoc:
     def to_s
-      super << '-W'
+      "#{super}-W"
     end
   end
-
 end

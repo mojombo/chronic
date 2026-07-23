@@ -1,5 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterMinute < Repeater #:nodoc:
+  class RepeaterMinute < Repeater # :nodoc:
     MINUTE_SECONDS = 60
 
     def initialize(type, width = nil, options = {})
@@ -10,16 +12,16 @@ module Chronic
     def next(pointer = :future)
       super
 
-      unless @current_minute_start
+      if @current_minute_start
+        direction = pointer == :future ? 1 : -1
+        @current_minute_start += direction * MINUTE_SECONDS
+      else
         case pointer
         when :future
           @current_minute_start = Chronic.construct(@now.year, @now.month, @now.day, @now.hour, @now.min + 1)
         when :past
           @current_minute_start = Chronic.construct(@now.year, @now.month, @now.day, @now.hour, @now.min - 1)
         end
-      else
-        direction = pointer == :future ? 1 : -1
-        @current_minute_start += direction * MINUTE_SECONDS
       end
 
       Span.new(@current_minute_start, @current_minute_start + MINUTE_SECONDS)
@@ -45,7 +47,7 @@ module Chronic
 
     def offset(span, amount, pointer)
       direction = pointer == :future ? 1 : -1
-      span + direction * amount * MINUTE_SECONDS
+      span + (direction * amount * MINUTE_SECONDS)
     end
 
     def width
@@ -53,7 +55,7 @@ module Chronic
     end
 
     def to_s
-      super << '-minute'
+      "#{super}-minute"
     end
   end
 end

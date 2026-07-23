@@ -1,5 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterSecond < Repeater #:nodoc:
+  class RepeaterSecond < Repeater # :nodoc:
     SECOND_SECONDS = 1 # haha, awesome
 
     def initialize(type, width = nil, options = {})
@@ -12,10 +14,10 @@ module Chronic
 
       direction = pointer == :future ? 1 : -1
 
-      unless @second_start
-        @second_start = @now + (direction * SECOND_SECONDS)
-      else
+      if @second_start
         @second_start += SECOND_SECONDS * direction
+      else
+        @second_start = @now + (direction * SECOND_SECONDS)
       end
 
       Span.new(@second_start, @second_start + SECOND_SECONDS)
@@ -29,7 +31,7 @@ module Chronic
 
     def offset(span, amount, pointer)
       direction = pointer == :future ? 1 : -1
-      span + direction * amount * SECOND_SECONDS
+      span + (direction * amount * SECOND_SECONDS)
     end
 
     def width
@@ -37,7 +39,7 @@ module Chronic
     end
 
     def to_s
-      super << '-second'
+      "#{super}-second"
     end
   end
 end

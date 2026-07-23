@@ -1,0 +1,22 @@
+{
+  "blocked": false,
+  "blocked_reason": null,
+  "dependency_changes": [
+    "gem rake: >= 10 -> >= 13.0",
+    "gem minitest: ~> 5.0 -> >= 5.19 (now resolves to minitest 6.x)",
+    "gem simplecov: ~> 0 -> ~> 0.22",
+    "gem activesupport: >= 4.0 -> >= 6.0",
+    "gem numerizer: kept at ~> 0.2 (0.2.0 is current/maintained; declared via add_dependency)",
+    "added dev gem rubocop ~> 1.79",
+    "added dev gem bundler-audit ~> 0.9 (Gemfile development/test group)",
+    "gemspec: removed removed/deprecated rubyforge_project= and test_files=",
+    "gemspec: added required_ruby_version >= 3.0 and metadata (source_code_uri, changelog_uri, bug_tracker_uri, rubygems_mfa_required)"
+  ],
+  "security_findings": [
+    "bundler-audit check --update against ruby-advisory-db (1224 advisories): no vulnerabilities found",
+    "Reviewed const_get/send reflection in handler.rb/dictionary.rb/tags/repeater.rb: operate only on internal developer-defined names, not user input - no injection risk",
+    "Brakeman not applicable (pure library, no Rails app surface)"
+  ],
+  "coverage_before": 92.32,
+  "coverage_after": 100.0
+}

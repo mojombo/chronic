@@ -1,0 +1,61 @@
+AllCops:
+  TargetRubyVersion: 3.0
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - 'pkg/**/*'
+    - 'vendor/**/*'
+    - 'coverage/**/*'
+
+# Chronic is a natural-language parser: the tokenizing/handling methods are
+# inherently long and branchy. Enforcing size/complexity metrics here would
+# demand a rewrite that is out of scope for a compatibility pass, so the
+# metric cops are relaxed rather than fought line by line.
+Metrics:
+  Enabled: false
+
+# Predicate helpers such as #is_between?/#is_weekday? are part of the existing
+# (semi-public) API; renaming them would be a breaking change.
+Naming/PredicatePrefix:
+  Enabled: false
+
+Naming/PredicateMethod:
+  Enabled: false
+
+Naming/MethodParameterName:
+  MinNameLength: 1
+
+# Many internal classes are annotated with #:nodoc:; documenting every one is
+# unnecessary. Public entry points are documented in the source.
+Style/Documentation:
+  Enabled: false
+
+# Development dependencies are declared in the gemspec on purpose so that the
+# gem stays installable/testable without the Gemfile.
+Gemspec/DevelopmentDependencies:
+  Enabled: false
+
+# Keep the historical use of $1, $2 ... in the parser regexes readable.
+Style/PerlBackrefs:
+  Enabled: false
+
+Style/SpecialGlobalVars:
+  Enabled: false
+
+# `not`/`and`/`or` appear in a few readable guard expressions.
+Style/AndOr:
+  Enabled: false
+
+# Several predicate helpers (could_be_hour?, Tick#initialize) take a trailing
+# boolean flag as part of their existing signature; converting to keyword
+# arguments would be a breaking API change.
+Style/OptionalBooleanParameter:
+  Enabled: false
+
+# Test method names and a few loop variables carry trailing digits
+# (test_handler_class_1, t1); this is intentional and readable here.
+Naming/VariableNumber:
+  Enabled: false
+
+Layout/LineLength:
+  Max: 140

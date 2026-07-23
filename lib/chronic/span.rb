@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Chronic
   # A Span represents a range of time. Since this class extends
   # Range, you can use #begin and #end to get the beginning and
@@ -10,22 +12,19 @@ module Chronic
 
     # Add a number of seconds to this span, returning the
     # resulting Span
-    def +(seconds)
-      Span.new(self.begin + seconds, self.end + seconds)
+    def +(other)
+      Span.new(self.begin + other, self.end + other)
     end
 
     # Subtract a number of seconds to this span, returning the
     # resulting Span
-    def -(seconds)
-      self + -seconds
+    def -(other)
+      self + -other
     end
 
     # Prints this span in a nice fashion
     def to_s
-      '(' << self.begin.to_s << '..' << self.end.to_s << ')'
+      "(#{self.begin}..#{self.end})"
     end
-
-    alias :cover? :include? if RUBY_VERSION =~ /^1.8/
-
   end
 end

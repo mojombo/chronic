@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'chronic/dictionary'
 require 'chronic/handlers'
 
@@ -7,15 +9,15 @@ module Chronic
 
     # Hash of default configuration options.
     DEFAULT_OPTIONS = {
-      :context => :future,
-      :now => nil,
-      :hours24 => nil,
-      :week_start => :sunday,
-      :guess => true,
-      :ambiguous_time_range => 6,
-      :endian_precedence    => [:middle, :little],
-      :ambiguous_year_future_bias => 50
-    }
+      context: :future,
+      now: nil,
+      hours24: nil,
+      week_start: :sunday,
+      guess: true,
+      ambiguous_time_range: 6,
+      endian_precedence: %i[middle little],
+      ambiguous_year_future_bias: 50
+    }.freeze
 
     attr_accessor :now
     attr_reader :options
@@ -64,7 +66,7 @@ module Chronic
     # Returns either a Time or Chronic::Span, depending on the value of options[:guess]
     def parse(text)
       tokens = tokenize(text, options)
-      span = tokens_to_span(tokens, options.merge(:text => text))
+      span = tokens_to_span(tokens, options.merge(text: text))
 
       puts "+#{'-' * 51}\n| #{tokens}\n+#{'-' * 51}" if Chronic.debug
 
@@ -96,20 +98,16 @@ module Chronic
       text = text.to_s.downcase
       text.gsub!(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/, '\3 / \2 / \1')
       text.gsub!(/\b([ap])\.m\.?/, '\1m')
-      text.gsub!(/(\s+|:\d{2}|:\d{2}\.\d+)\-(\d{2}:?\d{2})\b/, '\1tzminus\2')
-      text.gsub!(/\./, ':')
+      text.gsub!(/(\s+|:\d{2}|:\d{2}\.\d+)-(\d{2}:?\d{2})\b/, '\1tzminus\2')
+      text.gsub!('.', ':')
       text.gsub!(/([ap]):m:?/, '\1m')
+      # A two digit year abbreviation (e.g. "'06") is always a plausible
+      # year, so expand it to its full four digit form.
       text.gsub!(/'(\d{2})\b/) do
-        number = $1.to_i
-
-        if Chronic::Date::could_be_year?(number)
-          Chronic::Date::make_year(number, options[:ambiguous_year_future_bias])
-        else
-          number
-        end
+        Chronic::Date.make_year($1.to_i, options[:ambiguous_year_future_bias])
       end
       text.gsub!(/['"]/, '')
-      text.gsub!(/,/, ' ')
+      text.gsub!(',', ' ')
       text.gsub!(/^second /, '2nd ')
       text.gsub!(/\bsecond (of|day|month|hour|minute|second|quarter)\b/, '2nd \1')
       text.gsub!(/\bthird quarter\b/, '3rd q')
@@ -117,7 +115,7 @@ module Chronic
       text.gsub!(/quarters?(\s+|$)(?!to|till|past|after|before)/, 'q\1')
       text = Numerizer.numerize(text)
       text.gsub!(/\b(\d)(?:st|nd|rd|th)\s+q\b/, 'q\1')
-      text.gsub!(/([\/\-\,\@])/) { ' ' + $1 + ' ' }
+      text.gsub!(%r{([/\-,@])}) { " #{$1} " }
       text.gsub!(/(?:^|\s)0(\d+:\d+\s*pm?\b)/, ' \1')
       text.gsub!(/\btoday\b/, 'this day')
       text.gsub!(/\btomm?orr?ow\b/, 'next day')
@@ -134,7 +132,7 @@ module Chronic
       text.gsub!(/\b(?:in|during) the (morning)\b/, '\1')
       text.gsub!(/\b(?:in the|during the|at) (afternoon|evening|night)\b/, '\1')
       text.gsub!(/\btonight\b/, 'this night')
-      text.gsub!(/\b\d+:?\d*[ap]\b/,'\0m')
+      text.gsub!(/\b\d+:?\d*[ap]\b/, '\0m')
       text.gsub!(/\b(\d{2})(\d{2})(am|pm)\b/, '\1:\2\3')
       text.gsub!(/(\d)([ap]m|oclock)\b/, '\1 \2')
       text.gsub!(/\b(hence|after|from)\b/, 'future')
@@ -150,9 +148,10 @@ module Chronic
     #
     # Returns a new Time object.
     def guess(span, mode = :middle)
-      return span if not mode
-      return span.begin + span.width / 2 if span.width > 1 and (mode == true or mode == :middle)
+      return span unless mode
+      return span.begin + (span.width / 2) if span.width > 1 and [true, :middle].include?(mode)
       return span.end if mode == :end
+
       span.begin
     end
 
@@ -168,7 +167,6 @@ module Chronic
 
     private
 
-
     def validate_options!(options)
       given = options.keys.map(&:to_s).sort
       allowed = DEFAULT_OPTIONS.keys.map(&:to_s).sort
@@ -178,11 +176,11 @@ module Chronic
 
     def tokenize(text, options)
       text = pre_normalize(text)
-      tokens = Tokenizer::tokenize(text)
+      tokens = Tokenizer.tokenize(text)
       [Repeater, Grabber, Pointer, Scalar, Ordinal, Separator, Sign, TimeZone].each do |tok|
         tok.scan(tokens, options)
       end
-      tokens.select { |token| token.tagged? }
+      tokens.select(&:tagged?)
     end
 
     def tokens_to_span(tokens, options)
@@ -190,33 +188,34 @@ module Chronic
 
       (definitions[:endian] + definitions[:date]).each do |handler|
         if handler.match(tokens, definitions)
-          good_tokens = tokens.select { |o| !o.get_tag Separator }
+          good_tokens = tokens.reject { |o| o.get_tag Separator }
           return handler.invoke(:date, good_tokens, self, options)
         end
       end
 
       definitions[:anchor].each do |handler|
         if handler.match(tokens, definitions)
-          good_tokens = tokens.select { |o| !o.get_tag Separator }
+          good_tokens = tokens.reject { |o| o.get_tag Separator }
           return handler.invoke(:anchor, good_tokens, self, options)
         end
       end
 
       definitions[:arrow].each do |handler|
-        if handler.match(tokens, definitions)
-          good_tokens = tokens.reject { |o| o.get_tag(SeparatorAt) || o.get_tag(SeparatorSlash) || o.get_tag(SeparatorDash) || o.get_tag(SeparatorComma) || o.get_tag(SeparatorAnd) }
-          return handler.invoke(:arrow, good_tokens, self, options)
+        next unless handler.match(tokens, definitions)
+
+        arrow_separators = [SeparatorAt, SeparatorSlash, SeparatorDash, SeparatorComma, SeparatorAnd]
+        good_tokens = tokens.reject do |o|
+          arrow_separators.any? { |sep| o.get_tag(sep) }
         end
+        return handler.invoke(:arrow, good_tokens, self, options)
       end
 
       definitions[:narrow].each do |handler|
-        if handler.match(tokens, definitions)
-          return handler.invoke(:narrow, tokens, self, options)
-        end
+        return handler.invoke(:narrow, tokens, self, options) if handler.match(tokens, definitions)
       end
 
       puts '-none' if Chronic.debug
-      return nil
+      nil
     end
   end
 end

@@ -4,10 +4,24 @@ Chronic
 Chronic is a natural language date/time parser written in pure Ruby. See below
 for the wide variety of formats Chronic will parse.
 
+## Requirements
+
+Chronic runs on Ruby 3.0 or newer (it is tested up to Ruby 4.0) and has a
+single runtime dependency, [numerizer](https://rubygems.org/gems/numerizer),
+which handles turning number words ("twelve") into digits.
+
 ## Installation
+
+Install the gem directly:
 
 ```
 $ gem install chronic
+```
+
+or add it to your `Gemfile` and run `bundle install`:
+
+```ruby
+gem 'chronic'
 ```
 
 ## Usage
@@ -20,22 +34,22 @@ Time.now   #=> Sun Aug 27 23:18:25 PDT 2006
 Chronic.parse('tomorrow')
   #=> Mon Aug 28 12:00:00 PDT 2006
 
-Chronic.parse('monday', :context => :past)
+Chronic.parse('monday', context: :past)
   #=> Mon Aug 21 12:00:00 PDT 2006
 
 Chronic.parse('this tuesday 5:00')
   #=> Tue Aug 29 17:00:00 PDT 2006
 
-Chronic.parse('this tuesday 5:00', :ambiguous_time_range => :none)
+Chronic.parse('this tuesday 5:00', ambiguous_time_range: :none)
   #=> Tue Aug 29 05:00:00 PDT 2006
 
-Chronic.parse('may 27th', :now => Time.local(2000, 1, 1))
+Chronic.parse('may 27th', now: Time.local(2000, 1, 1))
   #=> Sat May 27 12:00:00 PDT 2000
 
-Chronic.parse('may 27th', :guess => false)
+Chronic.parse('may 27th', guess: false)
   #=> Sun May 27 00:00:00 PDT 2007..Mon May 28 00:00:00 PDT 2007
 
-Chronic.parse('6/4/2012', :endian_precedence => :little)
+Chronic.parse('6/4/2012', endian_precedence: :little)
   #=> Fri Apr 06 00:00:00 PDT 2012
 
 Chronic.parse('INVALID DATE')
@@ -149,11 +163,13 @@ time zone. You can set this to something like ActiveSupport's
 [TimeZone](http://api.rubyonrails.org/classes/ActiveSupport/TimeZone.html)
 class to get full time zone support.
 
-```
->> Time.zone = "UTC"
->> Chronic.time_class = Time.zone
->> Chronic.parse("June 15 2006 at 5:45 AM")
-=> Thu, 15 Jun 2006 05:45:00 UTC +00:00
+```ruby
+require 'active_support/time'
+
+Time.zone = 'UTC'
+Chronic.time_class = Time.zone
+Chronic.parse('June 15 2006 at 5:45 AM')
+  #=> Thu, 15 Jun 2006 05:45:00 UTC +00:00
 ```
 
 ## Limitations
@@ -178,8 +194,20 @@ The best way to get your changes merged back into core is as follows:
 1. Hack away
 1. Add tests and make sure everything still passes by running `bundle exec rake`
 1. Ensure your tests pass in multiple timezones. ie `TZ=utc bundle exec rake` `TZ=BST bundle exec rake`
+1. Make sure the code is uniformly formatted by running `bundle exec rubocop`
 1. If you are adding new functionality, document it in the README
 1. Do not change the version number, we will do that on our end
 1. If necessary, rebase your commits into logical chunks, without errors
 1. Push the branch up to GitHub
 1. Send a pull request for your branch
+
+## Development
+
+```
+$ bundle install          # install dependencies
+$ bundle exec rake         # run the test suite (with SimpleCov coverage)
+$ bundle exec rubocop      # lint / check formatting
+$ bundle exec bundle-audit check --update  # audit dependencies for CVEs
+```
+
+The test suite maintains 100% line coverage, enforced through SimpleCov.

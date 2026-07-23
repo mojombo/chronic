@@ -1,7 +1,8 @@
+# frozen_string_literal: true
+
 require 'helper'
 
 class TestRepeaterMinute < TestCase
-
   def setup
     @now = Time.local(2008, 6, 25, 7, 15, 30, 0)
   end

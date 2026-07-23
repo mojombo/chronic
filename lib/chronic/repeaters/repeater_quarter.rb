@@ -1,5 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterQuarter < Repeater #:nodoc:
+  class RepeaterQuarter < Repeater # :nodoc:
     MONTHS_PER_QUARTER = 3
     QUARTER_SECONDS = 7_776_000 # 3 * 30 * 24 * 60 * 60
 
@@ -23,7 +25,7 @@ module Chronic
     end
 
     def to_s
-      super << '-quarter'
+      "#{super}-quarter"
     end
 
     protected
@@ -33,7 +35,8 @@ module Chronic
     end
 
     def quarter(time)
-      year, month = time.year, time.month
+      year = time.year
+      month = time.month
 
       quarter_index = quarter_index(month)
       quarter_month_start = (quarter_index * MONTHS_PER_QUARTER) + 1
@@ -47,9 +50,9 @@ module Chronic
 
     def offset_quarter(time, amount)
       new_month = time.month - 1
-      new_month = new_month + MONTHS_PER_QUARTER * amount
-      new_year = time.year + new_month / 12
-      new_month = new_month % 12 + 1
+      new_month += (MONTHS_PER_QUARTER * amount)
+      new_year = time.year + (new_month / 12)
+      new_month = (new_month % 12) + 1
 
       offset_time_basis = Chronic.construct(new_year, new_month)
 

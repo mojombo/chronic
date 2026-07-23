@@ -1,7 +1,8 @@
+# frozen_string_literal: true
+
 require 'helper'
 
 class TestHandler < TestCase
-
   def setup
     # Wed Aug 16 14:00:00 UTC 2006
     @now = Time.local(2006, 8, 16, 14, 0, 0, 0)
@@ -26,7 +27,7 @@ class TestHandler < TestCase
   end
 
   def test_handler_class_2
-    handler = Chronic::Handler.new([:repeater, :repeater?], :handler)
+    handler = Chronic::Handler.new(%i[repeater repeater?], :handler)
 
     tokens = [Chronic::Token.new('friday')]
     tokens[0].tag(Chronic::RepeaterDayName.new(:friday))
@@ -92,7 +93,7 @@ class TestHandler < TestCase
   end
 
   def test_handler_class_6
-    handler = Chronic::Handler.new([:scalar, :repeater, :pointer], :handler)
+    handler = Chronic::Handler.new(%i[scalar repeater pointer], :handler)
 
     tokens = [Chronic::Token.new('3'),
               Chronic::Token.new('years'),
@@ -106,7 +107,7 @@ class TestHandler < TestCase
   end
 
   def test_handler_class_7
-    handler = Chronic::Handler.new([[:separator_on, :separator_at], :scalar], :handler)
+    handler = Chronic::Handler.new([%i[separator_on separator_at], :scalar], :handler)
 
     tokens = [Chronic::Token.new('at'),
               Chronic::Token.new('14')]
@@ -124,5 +125,4 @@ class TestHandler < TestCase
 
     assert handler.match(tokens, definitions)
   end
-
 end

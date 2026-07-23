@@ -1,9 +1,11 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterMonth < Repeater #:nodoc:
+  class RepeaterMonth < Repeater # :nodoc:
     MONTH_SECONDS = 2_592_000 # 30 * 24 * 60 * 60
     YEAR_MONTHS = 12
-    MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-    MONTH_DAYS_LEAP = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].freeze
+    MONTH_DAYS_LEAP = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].freeze
 
     def initialize(type, width = nil, options = {})
       super
@@ -13,11 +15,11 @@ module Chronic
     def next(pointer)
       super
 
-      unless @current_month_start
-        @current_month_start = offset_by(Chronic.construct(@now.year, @now.month), 1, pointer)
-      else
-        @current_month_start = offset_by(Chronic.construct(@current_month_start.year, @current_month_start.month), 1, pointer)
-      end
+      @current_month_start = if @current_month_start
+                               offset_by(Chronic.construct(@current_month_start.year, @current_month_start.month), 1, pointer)
+                             else
+                               offset_by(Chronic.construct(@now.year, @now.month), 1, pointer)
+                             end
 
       Span.new(@current_month_start, Chronic.construct(@current_month_start.year, @current_month_start.month + 1))
     end
@@ -28,13 +30,13 @@ module Chronic
       case pointer
       when :future
         month_start = Chronic.construct(@now.year, @now.month, @now.day + 1)
-        month_end = self.offset_by(Chronic.construct(@now.year, @now.month), 1, :future)
+        month_end = offset_by(Chronic.construct(@now.year, @now.month), 1, :future)
       when :past
         month_start = Chronic.construct(@now.year, @now.month)
         month_end = Chronic.construct(@now.year, @now.month, @now.day)
       when :none
         month_start = Chronic.construct(@now.year, @now.month)
-        month_end = self.offset_by(Chronic.construct(@now.year, @now.month), 1, :future)
+        month_end = offset_by(Chronic.construct(@now.year, @now.month), 1, :future)
       end
 
       Span.new(month_start, month_end)
@@ -58,7 +60,7 @@ module Chronic
       end
 
       days = month_days(new_year, new_month)
-      new_day = time.day > days ? days : time.day
+      new_day = [time.day, days].min
 
       Chronic.construct(new_year, new_month, new_day, time.hour, time.min, time.sec)
     end
@@ -68,7 +70,7 @@ module Chronic
     end
 
     def to_s
-      super << '-month'
+      "#{super}-month"
     end
 
     private

@@ -1,6 +1,7 @@
+# frozen_string_literal: true
+
 module Chronic
   class Sign < Tag
-
     # Scan an Array of Token objects and apply any necessary Sign
     # tags to each token.
     #
@@ -8,7 +9,7 @@ module Chronic
     # options - The Hash of options specified in Chronic::parse.
     #
     # Returns an Array of tokens.
-    def self.scan(tokens, options)
+    def self.scan(tokens, _options)
       tokens.each do |token|
         token.tag scan_for(token, SignPlus, { :+ => :plus })
         token.tag scan_for(token, SignMinus, { :- => :minus })
@@ -20,16 +21,15 @@ module Chronic
     end
   end
 
-  class SignPlus < Sign #:nodoc:
+  class SignPlus < Sign # :nodoc:
     def to_s
-      super << '-plus'
+      "#{super}-plus"
     end
   end
 
-  class SignMinus < Sign #:nodoc:
+  class SignMinus < Sign # :nodoc:
     def to_s
-      super << '-minus'
+      "#{super}-minus"
     end
   end
-
 end

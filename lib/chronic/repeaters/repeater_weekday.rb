@@ -1,15 +1,17 @@
+# frozen_string_literal: true
+
 module Chronic
-  class RepeaterWeekday < Repeater #:nodoc:
-    DAY_SECONDS = 86400 # (24 * 60 * 60)
+  class RepeaterWeekday < Repeater # :nodoc:
+    DAY_SECONDS = 86_400 # (24 * 60 * 60)
     DAYS = {
-      :sunday => 0,
-      :monday => 1,
-      :tuesday => 2,
-      :wednesday => 3,
-      :thursday => 4,
-      :friday => 5,
-      :saturday => 6
-    }
+      sunday: 0,
+      monday: 1,
+      tuesday: 2,
+      wednesday: 3,
+      thursday: 4,
+      friday: 5,
+      saturday: 6
+    }.freeze
 
     def initialize(type, width = nil, options = {})
       super
@@ -21,18 +23,16 @@ module Chronic
 
       direction = pointer == :future ? 1 : -1
 
-      unless @current_weekday_start
-        @current_weekday_start = Chronic.construct(@now.year, @now.month, @now.day)
-        @current_weekday_start += direction * DAY_SECONDS
-
-        until is_weekday?(@current_weekday_start.wday)
-          @current_weekday_start += direction * DAY_SECONDS
-        end
-      else
+      if @current_weekday_start
         loop do
           @current_weekday_start += direction * DAY_SECONDS
           break if is_weekday?(@current_weekday_start.wday)
         end
+      else
+        @current_weekday_start = Chronic.construct(@now.year, @now.month, @now.day)
+        @current_weekday_start += direction * DAY_SECONDS
+
+        @current_weekday_start += direction * DAY_SECONDS until is_weekday?(@current_weekday_start.wday)
       end
 
       Span.new(@current_weekday_start, @current_weekday_start + DAY_SECONDS)
@@ -52,10 +52,11 @@ module Chronic
     def offset(span, amount, pointer)
       direction = pointer == :future ? 1 : -1
 
-      num_weekdays_passed = 0; offset = 0
+      num_weekdays_passed = 0
+      offset = 0
       until num_weekdays_passed == amount
         offset += direction * DAY_SECONDS
-        num_weekdays_passed += 1 if is_weekday?((span.begin+offset).wday)
+        num_weekdays_passed += 1 if is_weekday?((span.begin + offset).wday)
       end
 
       span + offset
@@ -66,7 +67,7 @@ module Chronic
     end
 
     def to_s
-      super << '-weekday'
+      "#{super}-weekday"
     end
 
     private
