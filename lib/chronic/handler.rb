@@ -56,6 +56,12 @@ module Chronic
             sub_handlers.each do |sub_handler|
               return true if sub_handler.match(tokens[token_index..tokens.size], definitions)
             end
+
+            # A mandatory subset that matched none of its sub-handlers means
+            # this pattern does not match; without this the pattern can
+            # spuriously succeed when the remaining tokens happen to be
+            # exhausted (see the final token_index check below).
+            return false unless optional
           else
             raise "Invalid match type: #{elements[i].class}"
           end

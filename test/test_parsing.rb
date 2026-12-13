@@ -511,6 +511,14 @@ class TestParsing < TestCase
     assert_equal time1, time2
   end
 
+  def test_scalar_repeater_scalar_repeater_pointer_without_anchor
+    # These match the scalar/repeater/.../pointer/anchor pattern prefix but
+    # carry no anchor, which used to raise NoMethodError inside get_anchor.
+    assert_nil parse_now("1 year, 7 months ago")
+    assert_nil parse_now("1 year 7 months ago")
+    assert_nil parse_now("1 day and 2 hours ago")
+  end
+
   def test_handle_orr
     time = parse_now("5th tuesday in january")
     assert_equal Time.local(2007, 01, 30, 12), time
